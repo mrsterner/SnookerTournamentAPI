@@ -1,4 +1,5 @@
 using Moq;
+using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Repositories;
 using SnookerTournamentAPI.Services;
 
@@ -6,18 +7,42 @@ namespace SnookerTournamentAPI.Tests.UnitTests;
 
 public class TournamentServiceRegistrationTests
 {
-    private Mock<ITournamentRepository> tournaments = new();
-    private Mock<IPlayerRepository> players = new();
-    private TournamentService sut;
-    
+    private readonly Mock<IPlayerRepository> players = new();
+    private readonly TournamentService sut;
+    private readonly Mock<ITournamentRepository> tournaments = new();
+
     public TournamentServiceRegistrationTests()
     {
         sut = new TournamentService(tournaments.Object, players.Object);
     }
-
+    
     [Fact]
     public async Task RegisterPlayerAsync_WithExistingPlayerAndTournament_ReturnsSuccessAndSavesRegistration()
     {
+        int tournamentId = 1;
+        int playerId = 1;
+        
+        tournaments.Setup(r => r.GetByIdAsync(tournamentId))
+            .ReturnsAsync(new Tournament
+            {
+                Id = tournamentId,
+                Name = "Test of Ages"
+            });
+
+        players.Setup(r => r.GetByIdAsync(playerId))
+            .ReturnsAsync(new Player
+            {
+                Id = playerId,
+                FirstName = "Test",
+                LastName = "Player",
+                Email = "example@example.com"
+            });
+
+        var result = await sut.RegisterPlayerAsync(tournamentId, playerId);
+
+        Assert.Equal(RegistrationResult.Success, result);
+        tournaments.Verify(r => r.AddRegistrationAsync(
+            It.Is<TournamentRegistration>(x => x.TournamentId == tournamentId && x.PlayerId == playerId)), Times.Once());
     }
 
     [Fact]
