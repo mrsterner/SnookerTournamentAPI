@@ -48,10 +48,26 @@ public class TournamentServiceRegistrationTests
     [Fact]
     public async Task RegisterPlayerAsync_WhenPlayerIsNotRegistered_ReturnsPlayerNotFound()
     {
+        tournaments.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(new Tournament
+        {
+            Id = 1, 
+            Name = "Test Open"
+        });
+        players.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Player?)null);
+        
+        var result = await sut.RegisterPlayerAsync(1, 99);
+        
+        Assert.Equal(RegistrationResult.PlayerNotFound, result);
+        tournaments.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never());
     }
 
     [Fact]
     public async Task RegisterPlayerAsync_WhenTournamentDoesNotExist_ReturnsTournamentNotFound()
     {
+        tournaments.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Tournament?)null);
+        var result = await sut.RegisterPlayerAsync(99, 1);
+        
+        Assert.Equal(RegistrationResult.TournamentNotFound, result);
+        tournaments.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never());
     }
 }
