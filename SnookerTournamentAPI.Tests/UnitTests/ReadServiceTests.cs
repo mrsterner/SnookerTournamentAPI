@@ -35,4 +35,45 @@ public class ReadServiceTests
         
         Assert.Equal(2, result.Count);
     }
+    
+    [Fact]
+    public async Task GetByIdAsync_PlayerExists_ReturnsThatPlayer()
+    {
+        const int id = 5;
+        players.Setup(r => r.GetByIdAsync(id))
+            .ReturnsAsync(new Player { Id = id, FirstName = "John", LastName = "One", Email = "a@example.com" });
+        
+        var sut = new PlayerService(players.Object);
+        var result = await sut.GetByIdAsync(id);
+        
+        Assert.Equal(id, result!.Id);
+    }
+    
+    [Fact]
+    public async Task GetByIdAsync_PlayerIsMissing_ReturnsNull()
+    {
+        const int id = 99;
+        players.Setup(r => r.GetByIdAsync(id)).ReturnsAsync((Player?)null);
+        var sut = new PlayerService(players.Object);
+        var result = await sut.GetByIdAsync(id);
+        
+        Assert.Null(result);
+    }
+    
+    [Fact]
+    public async Task GetPlayersAsync_ReturnsTheTournamentParticipants()
+    {
+        const int id = 1;
+        const int tournamentId = 7;
+        var participants = new List<Player>
+        {
+            new() { Id = id, FirstName = "John", LastName = "One", Email = "a@example.com" }
+        };
+        tournaments.Setup(r => r.GetPlayersAsync(tournamentId)).ReturnsAsync(participants);
+        var sut = new TournamentService(tournaments.Object, players.Object);
+        var result = await sut.GetPlayersAsync(tournamentId);
+        
+        Assert.Single(result);
+        Assert.Equal(id, result[0].Id);
+    }
 }
