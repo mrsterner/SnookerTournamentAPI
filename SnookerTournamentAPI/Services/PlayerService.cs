@@ -24,15 +24,10 @@ namespace SnookerTournamentAPI.Services
             return await _repository.GetByIdAsync(id);
         }
 
-        public async Task<Player> CreateAsync(Player player)
+        public async Task<CreatePlayerResult> CreateAsync(Player player)
         {
-            // TODO KRAV-01:
-            // Förhindra registrering av samma e-postadress.
-            // Hantera även misslyckad registrering på lämpligt sätt.
-
             await _repository.AddAsync(player);
-
-            return player;
+            return new CreatePlayerResult(CreatePlayerStatus.Created, player);
         }
     }
     
