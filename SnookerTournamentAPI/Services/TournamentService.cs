@@ -69,21 +69,12 @@ namespace SnookerTournamentAPI.Services
             return await _tournamentRepository.GetPlayersAsync(tournamentId);
         }
 
-        public async Task<List<Match>> DrawMatchesAsync(int tournamentId)
+        public Task<DrawResult> DrawMatchesAsync(int tournamentId)
         {
-            var players = await _tournamentRepository
-                .GetPlayersAsync(tournamentId);
-
-            // Skapa lottningen
-            // Vad händer om någon försöker lotta sju spelare?
-            var matches = CreateDraw(tournamentId, players);
-
-            await _tournamentRepository.AddMatchesAsync(matches);
-
-            return matches;           
+            throw new NotImplementedException();
         }
 
-        private List<Match> CreateDraw(int tournamentId, List<Player> players)
+        private DrawResult CreateDraw(int tournamentId, List<Player> players)
         {
             // TODO KRAV-07:
             // Kontrollera minst 8 deltagare och jämnt antal.
