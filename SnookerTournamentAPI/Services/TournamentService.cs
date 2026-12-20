@@ -48,6 +48,11 @@ namespace SnookerTournamentAPI.Services
 
             // TODO KRAV-05:
             // Maximalt 16 deltagare.
+            var registered = await _tournamentRepository.GetRegistrationCountAsync(tournamentId);
+            if (registered >= 16)
+            {
+                return RegistrationResult.TournamentFull;
+            }
 
             var registration = new TournamentRegistration
             {
