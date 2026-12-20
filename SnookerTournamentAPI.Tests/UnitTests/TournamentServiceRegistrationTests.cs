@@ -79,4 +79,21 @@ public class TournamentServiceRegistrationTests
         Assert.Equal(RegistrationResult.AlreadyRegistered, result);
         tournaments.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never());
     }
+    
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(15)]
+    public async Task RegisterPlayerAsync_TournamentHasRoom_ReturnsSuccess(int existing)
+    {
+        
+    }
+    
+    [Theory]
+    [InlineData(16)]
+    [InlineData(17)]
+    public async Task RegisterPlayerAsync_TournamentHasNoRoom_ReturnsTournamentFull(int existing)
+    {
+        
+    }
 }
