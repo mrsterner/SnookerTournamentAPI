@@ -16,27 +16,24 @@ public class TournamentServiceRegistrationTests
         sut = new TournamentService(tournaments.Object, players.Object);
     }
     
+    private void TournamentAndPlayerExist(int tournamentId, int playerId)
+    {
+        tournaments.Setup(r => r.GetByIdAsync(tournamentId))
+            .ReturnsAsync(new Tournament { Id = tournamentId, Name = "Test Open" });
+        players.Setup(r => r.GetByIdAsync(playerId))
+            .ReturnsAsync(new Player
+            {
+                Id = playerId, FirstName = "Test", LastName = "Player", Email = "t@example.com"
+            });
+    }
+    
     [Fact]
     public async Task RegisterPlayerAsync_WithExistingPlayerAndTournament_ReturnsSuccessAndSavesRegistration()
     {
         int tournamentId = 1;
         int playerId = 1;
-        
-        tournaments.Setup(r => r.GetByIdAsync(tournamentId))
-            .ReturnsAsync(new Tournament
-            {
-                Id = tournamentId,
-                Name = "Test of Ages"
-            });
 
-        players.Setup(r => r.GetByIdAsync(playerId))
-            .ReturnsAsync(new Player
-            {
-                Id = playerId,
-                FirstName = "Test",
-                LastName = "Player",
-                Email = "example@example.com"
-            });
+        TournamentAndPlayerExist(tournamentId, playerId);
 
         var result = await sut.RegisterPlayerAsync(tournamentId, playerId);
 
@@ -68,6 +65,18 @@ public class TournamentServiceRegistrationTests
         var result = await sut.RegisterPlayerAsync(99, 1);
         
         Assert.Equal(RegistrationResult.TournamentNotFound, result);
+        tournaments.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never());
+    }
+    
+    [Fact]
+    public async Task RegisterPlayerAsync_PlayerIsAlreadyRegistered_ReturnsRegisteredAndDontSave()
+    {
+        TournamentAndPlayerExist(1, 10);
+        tournaments.Setup(r => r.IsPlayerRegisteredAsync(1, 10)).ReturnsAsync(true);
+        
+        var result = await sut.RegisterPlayerAsync(1, 10);
+        
+        Assert.Equal(RegistrationResult.AlreadyRegistered, result);
         tournaments.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never());
     }
 }
