@@ -86,7 +86,12 @@ public class TournamentServiceRegistrationTests
     [InlineData(15)]
     public async Task RegisterPlayerAsync_TournamentHasRoom_ReturnsSuccess(int existing)
     {
+        TournamentAndPlayerExist(1, 10);
+        tournaments.Setup(r => r.GetRegistrationCountAsync(1)).ReturnsAsync(existing);
         
+        var result = await sut.RegisterPlayerAsync(1, 10);
+        
+        Assert.Equal(RegistrationResult.Success, result);
     }
     
     [Theory]
@@ -94,6 +99,12 @@ public class TournamentServiceRegistrationTests
     [InlineData(17)]
     public async Task RegisterPlayerAsync_TournamentHasNoRoom_ReturnsTournamentFull(int existing)
     {
+        TournamentAndPlayerExist(1, 10);
+        tournaments.Setup(r => r.GetRegistrationCountAsync(1)).ReturnsAsync(existing);
         
+        var result = await sut.RegisterPlayerAsync(1, 10);
+        
+        Assert.Equal(RegistrationResult.TournamentFull, result);
+        tournaments.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never());
     }
 }
