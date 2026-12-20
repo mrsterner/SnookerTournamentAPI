@@ -43,4 +43,16 @@ public class PlayerServiceCreateTests
         Assert.Null(result.Player);
         players.Verify(r => r.AddAsync(It.IsAny<Player>()), Times.Never());
     }
+    
+    [Theory]
+    [InlineData("JOHN@example.com")]
+    [InlineData(" john@example.com ")]
+    public async Task CreateAsync_ComparesEmailsAfterTrimmingAndIgnoringCase(string typed)
+    {
+        players.Setup(r => r.EmailExistsAsync("john@example.com")).ReturnsAsync(true);
+        
+        var result = await sut.CreateAsync(NewPlayer(typed));
+        
+        Assert.Equal(CreatePlayerStatus.EmailAlreadyRegistered, result.Status);
+    }
 }
