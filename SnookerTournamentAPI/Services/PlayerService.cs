@@ -26,7 +26,14 @@ namespace SnookerTournamentAPI.Services
 
         public async Task<CreatePlayerResult> CreateAsync(Player player)
         {
+            player.Email = player.Email.Trim().ToLowerInvariant();
+            if (await _repository.EmailExistsAsync(player.Email))
+            {
+                return new CreatePlayerResult(CreatePlayerStatus.EmailAlreadyRegistered, null);
+            }
+            
             await _repository.AddAsync(player);
+            
             return new CreatePlayerResult(CreatePlayerStatus.Created, player);
         }
     }
