@@ -7,6 +7,9 @@ namespace SnookerTournamentAPI.Services
 {
     public class TournamentService : ITournamentService
     {
+        
+        public const int MaxPlayers = 16;
+        
         private readonly ITournamentRepository _tournamentRepository;
         private readonly IPlayerRepository _playerRepository;
 
@@ -46,13 +49,9 @@ namespace SnookerTournamentAPI.Services
             if (alreadyRegistered)
                 return RegistrationResult.AlreadyRegistered;
 
-            // TODO KRAV-05:
-            // Maximalt 16 deltagare.
             var registered = await _tournamentRepository.GetRegistrationCountAsync(tournamentId);
-            if (registered >= 16)
-            {
+            if (registered >= MaxPlayers)
                 return RegistrationResult.TournamentFull;
-            }
 
             var registration = new TournamentRegistration
             {
