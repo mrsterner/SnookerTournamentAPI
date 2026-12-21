@@ -66,4 +66,35 @@ public class TournamentApiTests : IClassFixture<SnookerApiFactory>
         Assert.Equal(HttpStatusCode.OK, registration.StatusCode);
         Assert.Contains(participants!, p => p.Id == player.Id);
     }
+    
+    [Fact]
+    public async Task UnknownPlayerCannotBeRegistered()
+    {
+        var tournamentId = await SeedTournamentAsync();
+        var response = await client.PostAsJsonAsync($"/api/tournaments/{tournamentId}/registrations", 999999);
+        
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+    
+    [Fact]
+    public async Task SamePlayerCannotRegisterTwice()
+    {
+        var tournamentId = await SeedTournamentAsync();
+        var player = await CreatePlayerAsync();
+        
+        await client.PostAsJsonAsync($"/api/tournaments/{tournamentId}/registrations", player.Id);
+        var second = await client.PostAsJsonAsync($"/api/tournaments/{tournamentId}/registrations", player.Id);
+        
+        Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
+    }
+    
+    [Fact]
+    public async Task SeventeenthPlayerIsRefused()
+    {
+        var tournamentId = await SeedTournamentAsync(registeredPlayers: 16);
+        var extra = await CreatePlayerAsync();
+        var response = await client.PostAsJsonAsync($"/api/tournaments/{tournamentId}/registrations", extra.Id);
+        
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
 }
