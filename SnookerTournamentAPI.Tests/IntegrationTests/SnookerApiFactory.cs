@@ -45,4 +45,10 @@ public class SnookerApiFactory : WebApplicationFactory<Program>
             connection.Dispose();
         }
     }
+    
+    public async Task SeedAsync(Func<ApplicationDbContext, Task> seed)
+    {
+        using var scope = Services.CreateScope();
+        await seed(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
+    }
 }
