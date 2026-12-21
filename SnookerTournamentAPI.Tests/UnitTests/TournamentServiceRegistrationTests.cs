@@ -71,11 +71,12 @@ public class TournamentServiceRegistrationTests
     [Fact]
     public async Task RegisterPlayerAsync_PlayerIsAlreadyRegistered_ReturnsRegisteredAndDontSave()
     {
+        // Arrange
         TournamentAndPlayerExist(1, 10);
         tournaments.Setup(r => r.IsPlayerRegisteredAsync(1, 10)).ReturnsAsync(true);
-        
+        // Act
         var result = await sut.RegisterPlayerAsync(1, 10);
-        
+        // Assert
         Assert.Equal(RegistrationResult.AlreadyRegistered, result);
         tournaments.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never());
     }
@@ -99,11 +100,14 @@ public class TournamentServiceRegistrationTests
     [InlineData(17)]
     public async Task RegisterPlayerAsync_TournamentHasNoRoom_ReturnsTournamentFull(int existing)
     {
+        // Arrange
         TournamentAndPlayerExist(1, 10);
         tournaments.Setup(r => r.GetRegistrationCountAsync(1)).ReturnsAsync(existing);
         
+        // Act
         var result = await sut.RegisterPlayerAsync(1, 10);
         
+        // Assert
         Assert.Equal(RegistrationResult.TournamentFull, result);
         tournaments.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never());
     }

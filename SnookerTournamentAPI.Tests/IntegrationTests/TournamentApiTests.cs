@@ -55,15 +55,18 @@ public class TournamentApiTests : IClassFixture<SnookerApiFactory>
     [Fact]
     public async Task RegisteredPlayerShowsUpInTournamentPlayerList()
     {
+        // Arrange
         var tournamentId = await SeedTournamentAsync();
         var player = await CreatePlayerAsync();
         
+        // Act
         var registration = await client.PostAsJsonAsync(
             $"/api/tournaments/{tournamentId}/registrations", player.Id);
         
         var participants = await client.GetFromJsonAsync<List<Player>>(
             $"/api/tournaments/{tournamentId}/players");
         
+        // Assert
         Assert.Equal(HttpStatusCode.OK, registration.StatusCode);
         Assert.Contains(participants!, p => p.Id == player.Id);
     }
@@ -92,10 +95,14 @@ public class TournamentApiTests : IClassFixture<SnookerApiFactory>
     [Fact]
     public async Task SeventeenthPlayerIsRefused()
     {
+        // Arrange
         var tournamentId = await SeedTournamentAsync(registeredPlayers: 16);
         var extra = await CreatePlayerAsync();
+        
+        // Act
         var response = await client.PostAsJsonAsync($"/api/tournaments/{tournamentId}/registrations", extra.Id);
         
+        // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
     
