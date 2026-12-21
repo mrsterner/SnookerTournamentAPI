@@ -51,4 +51,10 @@ public class SnookerApiFactory : WebApplicationFactory<Program>
         using var scope = Services.CreateScope();
         await seed(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
     }
+    
+    public async Task<T> QueryAsync<T>(Func<ApplicationDbContext, Task<T>> query)
+    {
+        using var scope = Services.CreateScope();
+        return await query(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
+    }
 }

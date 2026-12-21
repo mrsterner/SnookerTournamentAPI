@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
 using SnookerTournamentAPI.Models;
 
 namespace SnookerTournamentAPI.Tests.IntegrationTests;
@@ -96,5 +97,29 @@ public class TournamentApiTests : IClassFixture<SnookerApiFactory>
         var response = await client.PostAsJsonAsync($"/api/tournaments/{tournamentId}/registrations", extra.Id);
         
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+    
+    [Fact]
+    public async Task DrawWithEightPlayersCreatesFourSavedMatches()
+    {
+        var tournamentId = await SeedTournamentAsync(registeredPlayers: 8);
+        var response = await client.PostAsync($"/api/tournaments/{tournamentId}/draw", null);
+        var matches = await response.Content.ReadFromJsonAsync<List<Match>>();
+        var stored = await factory.QueryAsync(db => db.Matches.CountAsync(m => m.TournamentId == tournamentId));
+        
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(4, matches!.Count);
+        Assert.Equal(4, stored);
+    }
+    
+    [Fact]
+    public async Task DrawWithSevenPlayersIsRefusedDontSave()
+    {
+        var tournamentId = await SeedTournamentAsync(registeredPlayers: 7);
+        var response = await client.PostAsync($"/api/tournaments/{tournamentId}/draw", null);
+        var stored = await factory.QueryAsync(db => db.Matches.CountAsync(m => m.TournamentId == tournamentId));
+        
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(0, stored);
     }
 }
