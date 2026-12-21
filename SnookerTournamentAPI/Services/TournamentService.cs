@@ -9,6 +9,7 @@ namespace SnookerTournamentAPI.Services
     {
         
         public const int MaxPlayers = 16;
+        public const int MinPlayersForDraw = 8;
         
         private readonly ITournamentRepository _tournamentRepository;
         private readonly IPlayerRepository _playerRepository;
@@ -78,7 +79,7 @@ namespace SnookerTournamentAPI.Services
             }
             
             var players = await _tournamentRepository.GetPlayersAsync(tournamentId);
-            if (players.Count < 8)
+            if (players.Count < MinPlayersForDraw)
             {
                 return new DrawResult(DrawStatus.TooFewPlayers, new List<Match>());
             }
@@ -98,6 +99,7 @@ namespace SnookerTournamentAPI.Services
             var shuffled = players.ToArray();
             Random.Shared.Shuffle(shuffled);
             var matches = new List<Match>();
+            
             for (var i = 0; i < shuffled.Length; i += 2)
             {
                 matches.Add(new Match
