@@ -19,7 +19,7 @@ public class TournamentServiceDrawTests
     
     private void TournamentWithPlayers(int tournamentId, int playerCount)
     {
-        var players = Enumerable.Range(1, playerCount)
+        var playerList = Enumerable.Range(1, playerCount)
             .Select(i => new Player
             {
                 Id = i, FirstName = $"First{i}", LastName = $"Last{i}", Email = $"p{i}@example.com"
@@ -32,7 +32,7 @@ public class TournamentServiceDrawTests
                 Id = tournamentId, 
                 Name = "Test Open" 
             });
-        tournaments.Setup(r => r.GetPlayersAsync(tournamentId)).ReturnsAsync(players);
+        tournaments.Setup(r => r.GetPlayersAsync(tournamentId)).ReturnsAsync(playerList);
     }
     
     [Theory]
@@ -83,5 +83,32 @@ public class TournamentServiceDrawTests
         Assert.Equal(DrawStatus.Success, result.Status);
         Assert.Equal(count / 2, result.Matches.Count);
         tournaments.Verify(r => r.AddMatchesAsync(It.Is<List<Match>>(m => m.Count == count / 2)), Times.Once());
+    }
+    
+    [Theory]
+    [InlineData(8)]
+    [InlineData(12)]
+    [InlineData(16)]
+    public async Task DrawMatchesAsync_EveryPlayerAppearsExactlyOnce(int count)
+    {
+        TournamentWithPlayers(1, count);
+
+        var result = await sut.DrawMatchesAsync(1);
+
+        var drawn = result.Matches
+            .SelectMany(m => new[] { m.Player1Id, m.Player2Id })
+            .OrderBy(id => id)
+            .ToList();
+        Assert.Equal(Enumerable.Range(1, count), drawn);
+    }
+
+    [Fact]
+    public async Task DrawMatchesAsync_NeverPairsAPlayerWithThemselves()
+    {
+        TournamentWithPlayers(1, 16);
+
+        var result = await sut.DrawMatchesAsync(1);
+
+        Assert.All(result.Matches, m => Assert.NotEqual(m.Player1Id, m.Player2Id));
     }
 }
